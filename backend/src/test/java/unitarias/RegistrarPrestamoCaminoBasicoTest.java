@@ -50,7 +50,7 @@ class RegistrarPrestamoCaminoBasicoTest {
     @Test
     @DisplayName("Camino 1: 1-2-10 · el libro no existe")
     void camino1_libroNoExiste() {
-        when(libroRepository.findById(10L)).thenReturn(Optional.empty());
+        when(libroRepository.bloquearPorId(10L)).thenReturn(null);
 
         RecursoNoEncontradoException ex = assertThrows(RecursoNoEncontradoException.class,
                 () -> prestamoService.registrarPrestamo(1L, 10L));
@@ -61,7 +61,7 @@ class RegistrarPrestamoCaminoBasicoTest {
     @Test
     @DisplayName("Camino 2: 1-3-4-10 · el libro no tiene ejemplares")
     void camino2_sinEjemplares() {
-        when(libroRepository.findById(10L)).thenReturn(Optional.of(libroCon(0)));
+        when(libroRepository.bloquearPorId(10L)).thenReturn(libroCon(0));
 
         ReglaNegocioException ex = assertThrows(ReglaNegocioException.class,
                 () -> prestamoService.registrarPrestamo(1L, 10L));
@@ -72,7 +72,7 @@ class RegistrarPrestamoCaminoBasicoTest {
     @Test
     @DisplayName("Camino 3: 1-3-5-6-10 · el estudiante no está ACTIVO")
     void camino3_estudianteInactivo() {
-        when(libroRepository.findById(10L)).thenReturn(Optional.of(libroCon(2)));
+        when(libroRepository.bloquearPorId(10L)).thenReturn(libroCon(2));
         when(estudianteRepository.findByIdAndEstado(1L, Estudiante.ACTIVO)).thenReturn(Optional.empty());
 
         ReglaNegocioException ex = assertThrows(ReglaNegocioException.class,
@@ -84,7 +84,7 @@ class RegistrarPrestamoCaminoBasicoTest {
     @Test
     @DisplayName("Camino 4: 1-3-5-7-8-10 · el estudiante ya tiene 3 préstamos activos")
     void camino4_limiteDePrestamos() {
-        when(libroRepository.findById(10L)).thenReturn(Optional.of(libroCon(2)));
+        when(libroRepository.bloquearPorId(10L)).thenReturn(libroCon(2));
         when(estudianteRepository.findByIdAndEstado(1L, Estudiante.ACTIVO)).thenReturn(Optional.of(estudianteActivo()));
         when(prestamoRepository.countByEstudianteIdAndEstado(1L, Prestamo.ACTIVO)).thenReturn(3L);
 
@@ -98,7 +98,7 @@ class RegistrarPrestamoCaminoBasicoTest {
     @DisplayName("Camino 5: 1-3-5-7-9-10 · préstamo registrado, baja un ejemplar")
     void camino5_prestamoExitoso() {
         Libro libro = libroCon(2);
-        when(libroRepository.findById(10L)).thenReturn(Optional.of(libro));
+        when(libroRepository.bloquearPorId(10L)).thenReturn(libro);
         when(estudianteRepository.findByIdAndEstado(1L, Estudiante.ACTIVO)).thenReturn(Optional.of(estudianteActivo()));
         when(prestamoRepository.countByEstudianteIdAndEstado(1L, Prestamo.ACTIVO)).thenReturn(2L);
         when(prestamoRepository.save(any(Prestamo.class))).thenAnswer(inv -> inv.getArgument(0));

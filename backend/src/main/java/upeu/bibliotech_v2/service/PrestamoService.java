@@ -38,7 +38,7 @@ public class PrestamoService {
     /** RN-03: registrar préstamo. Evalúa D1..D4 en el orden de la consigna. Los números son los nodos del grafo. */
     @Transactional
     public Prestamo registrarPrestamo(Long estudianteId, Long libroId) {
-        Libro libro = libroRepository.findById(libroId).orElse(null);                          // 1
+        Libro libro = libroRepository.bloquearPorId(libroId);                                   // 1
         if (libro == null) {                                                                    // 1 (D1)
             throw new RecursoNoEncontradoException("El libro no existe");                       // 2
         }
@@ -70,7 +70,7 @@ public class PrestamoService {
         if (!Prestamo.ACTIVO.equals(prestamo.getEstado())) {                                    // 3 (D2)
             throw new ReglaNegocioException("El préstamo ya fue devuelto");                     // 4
         }
-        Libro libro = prestamo.getLibro();                                                      // 5
+        Libro libro = libroRepository.bloquearPorId(prestamo.getLibro().getId());               // 5
         libro.setEjemplaresDisponibles(libro.getEjemplaresDisponibles() + 1);
         libroRepository.save(libro);
         prestamo.setEstado(Prestamo.DEVUELTO);

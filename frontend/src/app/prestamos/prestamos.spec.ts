@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Prestamos } from './prestamos';
 import { PrestamoService } from './prestamo.service';
 
-const API = 'http://localhost:8080/api';
+const API = '/api';
 
 describe('PrestamoService (HttpTestingController)', () => {
   let service: PrestamoService;

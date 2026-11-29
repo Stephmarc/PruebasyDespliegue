@@ -7,7 +7,7 @@ import { Libro } from '../modelos';
 describe('LibroService (HttpTestingController)', () => {
   let service: LibroService;
   let http: HttpTestingController;
-  const URL = 'http://localhost:8080/api/libros';
+  const URL = '/api/libros';
 
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
