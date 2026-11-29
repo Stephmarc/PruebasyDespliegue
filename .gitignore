@@ -26,3 +26,6 @@
 **/cypress/videos/
 **/cypress/screenshots/
 **/e2e/screenshots/
+
+# JMeter
+performance/**/*.jtl

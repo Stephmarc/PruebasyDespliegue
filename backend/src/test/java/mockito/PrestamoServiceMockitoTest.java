@@ -50,7 +50,7 @@ class PrestamoServiceMockitoTest {
     @DisplayName("Éxito: guarda el libro con un ejemplar menos y guarda el préstamo ACTIVO")
     void registrarPrestamo_exito_verificaSave() {
         // Arrange
-        when(libroRepository.findById(1L)).thenReturn(Optional.of(libro));
+        when(libroRepository.bloquearPorId(1L)).thenReturn(libro);
         when(estudianteRepository.findByIdAndEstado(1L, Estudiante.ACTIVO)).thenReturn(Optional.of(estudiante));
         when(prestamoRepository.countByEstudianteIdAndEstado(1L, Prestamo.ACTIVO)).thenReturn(0L);
         when(prestamoRepository.save(any(Prestamo.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -71,7 +71,7 @@ class PrestamoServiceMockitoTest {
     @Test
     @DisplayName("Rechazo: libro inexistente → no se guarda nada")
     void rechazo_libroInexistente_never() {
-        when(libroRepository.findById(99L)).thenReturn(Optional.empty());
+        when(libroRepository.bloquearPorId(99L)).thenReturn(null);
 
         assertThrows(RecursoNoEncontradoException.class, () -> prestamoService.registrarPrestamo(1L, 99L));
 
@@ -84,7 +84,7 @@ class PrestamoServiceMockitoTest {
     @DisplayName("Rechazo: libro sin ejemplares → no se guarda nada")
     void rechazo_sinEjemplares_never() {
         libro.setEjemplaresDisponibles(0);
-        when(libroRepository.findById(1L)).thenReturn(Optional.of(libro));
+        when(libroRepository.bloquearPorId(1L)).thenReturn(libro);
 
         assertThrows(ReglaNegocioException.class, () -> prestamoService.registrarPrestamo(1L, 1L));
 
@@ -95,7 +95,7 @@ class PrestamoServiceMockitoTest {
     @Test
     @DisplayName("Rechazo: estudiante INACTIVO → no se guarda nada")
     void rechazo_estudianteInactivo_never() {
-        when(libroRepository.findById(1L)).thenReturn(Optional.of(libro));
+        when(libroRepository.bloquearPorId(1L)).thenReturn(libro);
         when(estudianteRepository.findByIdAndEstado(1L, Estudiante.ACTIVO)).thenReturn(Optional.empty());
 
         assertThrows(ReglaNegocioException.class, () -> prestamoService.registrarPrestamo(1L, 1L));
@@ -108,7 +108,7 @@ class PrestamoServiceMockitoTest {
     @Test
     @DisplayName("Rechazo: 3 préstamos activos → no se guarda nada")
     void rechazo_tresPrestamos_never() {
-        when(libroRepository.findById(1L)).thenReturn(Optional.of(libro));
+        when(libroRepository.bloquearPorId(1L)).thenReturn(libro);
         when(estudianteRepository.findByIdAndEstado(1L, Estudiante.ACTIVO)).thenReturn(Optional.of(estudiante));
         when(prestamoRepository.countByEstudianteIdAndEstado(1L, Prestamo.ACTIVO)).thenReturn(3L);
 
@@ -123,6 +123,7 @@ class PrestamoServiceMockitoTest {
     void devolver_exito_verificaSave() {
         Prestamo prestamo = new Prestamo(estudiante, libro, LocalDate.now(), Prestamo.ACTIVO);
         when(prestamoRepository.findById(7L)).thenReturn(Optional.of(prestamo));
+        when(libroRepository.bloquearPorId(1L)).thenReturn(libro);
         when(prestamoRepository.save(prestamo)).thenReturn(prestamo);
 
         Prestamo resultado = prestamoService.devolverLibro(7L);

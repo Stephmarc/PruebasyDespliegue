@@ -18,6 +18,14 @@ import upeu.bibliotech_v2.repository.LibroRepository;
 import upeu.bibliotech_v2.repository.PrestamoRepository;
 import upeu.bibliotech_v2.service.PrestamoService;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -100,6 +108,30 @@ class PrestamoFlujoIT {
         assertThrows(ReglaNegocioException.class,
                 () -> prestamoService.registrarPrestamo(juan.getId(), muchos.getId()));
         assertEquals(7, ejemplaresDe(muchos));
+    }
+
+    @Test
+    @DisplayName("Concurrencia (hallazgo JMeter): 20 préstamos simultáneos descuentan exactamente 20 ejemplares")
+    void prestamosSimultaneos_noPierdenActualizaciones() throws Exception {
+        Libro carga = libroRepository.save(new Libro("978-CONC", "Carga", "QA", 100));
+        List<Long> ids = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            ids.add(estudianteRepository.save(new Estudiante("80" + i, "Lector " + i, Estudiante.ACTIVO)).getId());
+        }
+        ExecutorService pool = Executors.newFixedThreadPool(10);
+        CountDownLatch salida = new CountDownLatch(1);
+        List<Future<Prestamo>> futuros = new ArrayList<>();
+        for (Long id : ids) {
+            futuros.add(pool.submit(() -> { salida.await(); return prestamoService.registrarPrestamo(id, carga.getId()); }));
+        }
+        salida.countDown();
+        for (Future<Prestamo> f : futuros) {
+            f.get(30, TimeUnit.SECONDS);
+        }
+        pool.shutdown();
+
+        assertEquals(80, ejemplaresDe(carga));
+        assertEquals(20, prestamoRepository.count());
     }
 
     @Test

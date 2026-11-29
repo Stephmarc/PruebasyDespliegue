@@ -72,6 +72,7 @@ class DevolverLibroCaminoBasicoTest {
     void camino3_devolucionExitosa() {
         Libro libro = new Libro("978-1", "Clean Code", "Robert Martin", 0);
         when(prestamoRepository.findById(5L)).thenReturn(Optional.of(prestamoEn(Prestamo.ACTIVO, libro)));
+        when(libroRepository.bloquearPorId(any())).thenReturn(libro);
         when(prestamoRepository.save(any(Prestamo.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Prestamo resultado = prestamoService.devolverLibro(5L);
