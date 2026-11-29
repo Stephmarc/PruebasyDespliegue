@@ -1,7 +1,5 @@
 # BiblioTech V2 — PC08
 
-Proyecto académico de gestión de préstamos de biblioteca de **notbutter17**, construido con Spring Boot, Angular y PostgreSQL. Su arquitectura sigue el proyecto integrador utilizado en el curso de Pruebas y Despliegue de Software.
-
 ## Estrategia de ramas
 
 - `main`: versión estable publicada.
