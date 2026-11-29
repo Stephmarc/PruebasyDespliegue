@@ -1,0 +1,17 @@
+START Running Jmeter on Sun Nov 29 03:17:41 UTC 2026
+JVM_ARGS=-Xmn292m -Xms1168m -Xmx1168m
+jmeter args=-n -t /plan/bibliotech-plan.jmx -Jhost=backend -Jport=8080 -Jusuarios=50 -Jiteraciones=10 -l /plan/resultados/resultados.jtl -e -o /plan/resultados/reporte
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+Nov 29, 2026 3:17:43 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+Creating summariser <summary>
+Created the tree successfully using /plan/bibliotech-plan.jmx
+Starting standalone test @ November 29, 2026 3:17:45 AM GMT (1795922265868)
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary =   1501 in 00:00:11 =  138.0/s Avg:    12 Min:     4 Max:   337 Err:     0 (0.00%)
+Tidying up ...    @ November 29, 2026 3:17:58 AM GMT (1795922278306)
+... end of run
+END Running Jmeter on Sun Nov 29 03:18:05 UTC 2026
