@@ -1,11 +1,13 @@
-package upeu.bibliotech_v2.integracion;
+package integracion;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import upeu.bibliotech_v2.BibliotechV2Application;
 import org.springframework.test.web.servlet.MockMvc;
 import upeu.bibliotech_v2.controller.LibroController;
 import upeu.bibliotech_v2.exception.RecursoNoEncontradoException;
@@ -26,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** @WebMvcTest + MockMvc sobre el controlador de libros: 200, 201, 400 y 404. */
 @WebMvcTest(LibroController.class)
+@ContextConfiguration(classes = BibliotechV2Application.class)
 class LibroControllerIT {
 
     @Autowired MockMvc mockMvc;

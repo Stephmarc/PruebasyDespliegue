@@ -1,11 +1,13 @@
-package upeu.bibliotech_v2.integracion;
+package integracion;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import upeu.bibliotech_v2.BibliotechV2Application;
 import org.springframework.test.web.servlet.MockMvc;
 import upeu.bibliotech_v2.controller.EstudianteController;
 import upeu.bibliotech_v2.controller.PrestamoController;
@@ -28,6 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** @WebMvcTest de los controladores de préstamos y estudiantes. */
 @WebMvcTest({PrestamoController.class, EstudianteController.class})
+@ContextConfiguration(classes = BibliotechV2Application.class)
 class PrestamoYEstudianteControllerIT {
 
     @Autowired MockMvc mockMvc;

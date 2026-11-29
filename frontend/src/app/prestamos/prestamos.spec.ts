@@ -87,7 +87,7 @@ describe('Prestamos (Pantalla 2 · /prestamos)', () => {
 
     const msg = el.querySelector('[data-cy="mensaje-prestamo"]');
     expect(msg?.textContent).toContain('El libro no tiene ejemplares disponibles');
-    expect(msg?.classList).toContain('error');
+    expect(msg?.classList.contains('error')).toBe(true);
   });
 
   it('devuelve un préstamo con el botón Devolver (RN-04)', async () => {

@@ -1,4 +1,4 @@
-package upeu.bibliotech_v2.integracion;
+package integracion;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -8,6 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import upeu.bibliotech_v2.BibliotechV2Application;
 import upeu.bibliotech_v2.exception.ReglaNegocioException;
 import upeu.bibliotech_v2.model.Estudiante;
 import upeu.bibliotech_v2.model.Libro;
@@ -27,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @SpringBootTest del flujo completo con base H2 en memoria.
  * Cada prueba limpia las tablas y crea sus propios datos (datos controlados).
  */
-@SpringBootTest
+@SpringBootTest(classes = BibliotechV2Application.class)
 @AutoConfigureMockMvc
 class PrestamoFlujoIT {
 

@@ -1,4 +1,4 @@
-package upeu.bibliotech_v2.unitarias;
+package unitarias;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

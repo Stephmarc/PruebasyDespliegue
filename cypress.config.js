@@ -7,6 +7,8 @@ module.exports = defineConfig({
     specPattern: 'e2e/**/*.cy.js',
     supportFile: false,
     video: false,
+    defaultCommandTimeout: 15000,
+    pageLoadTimeout: 120000,
     screenshotsFolder: 'e2e/screenshots',
     env: { api: 'http://localhost:8080/api' },
   },

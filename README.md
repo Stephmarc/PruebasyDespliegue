@@ -41,7 +41,7 @@ Requisitos: Java 21, Maven 3.9+, Node.js 24.15 o superior (Angular 22 no arranca
 |---|---|
 | `cd backend && mvn test` | 37 pruebas: unitarias (JUnit 5, AAA), camino básico y Mockito |
 | `cd backend && mvn verify` | + 20 pruebas `@WebMvcTest`/`@SpringBootTest` (H2) y reporte JaCoCo ≥ 80 % en `target/site/jacoco` |
-| `cd frontend && npm install && npx ng test --watch=false --coverage` | 15 pruebas Angular (en Angular 22 el flag es `--coverage`) |
+| `cd frontend && npm install && npx ng test --watch=false --code-coverage` | 15 pruebas Angular (Karma + Jasmine, Chrome headless) |
 | `cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=h2` | API en :8080 con datos demo, sin PostgreSQL |
 | `cd frontend && npx ng serve` | Pantallas `/libros` y `/prestamos` en :4200 |
 | `npm install && npx cypress run` | 3 flujos E2E (5 pruebas) con la app levantada, desde la raíz |
