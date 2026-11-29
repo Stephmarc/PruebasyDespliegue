@@ -1,63 +1,142 @@
 name: BiblioTech CI
 
+# Cada push (cualquier rama) y cada pull request hacia develop o main.
 on:
   push:
-    branches: [main, develop]
+    branches: ['**']
   pull_request:
-    branches: [main, develop]
+    branches: [develop, main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   backend:
-    name: Backend - Maven y JUnit
+    name: Backend (mvn verify + JaCoCo)
     runs-on: ubuntu-latest
-
-
     steps:
-      - name: Obtener código
-        uses: actions/checkout@v4
-
-      - name: Configurar Java 21
+      - uses: actions/checkout@v4
+      - name: Java 21 con caché de Maven
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
           cache-dependency-path: backend/pom.xml
-
-      - name: Ejecutar pruebas del backend
+      # Unitarias, camino básico y Mockito (surefire) + @WebMvcTest/@SpringBootTest (failsafe, H2) + JaCoCo >= 80 %
+      - name: Compilar, probar y medir cobertura
         working-directory: backend
         run: mvn -B verify
+      - name: Resumen de cobertura
+        if: always()
+        working-directory: backend
+        run: |
+          if [ -f target/site/jacoco/jacoco.csv ]; then
+            awk -F, 'NR>1 {lm+=$8; lc+=$9; bm+=$6; bc+=$7} END {printf "### Cobertura JaCoCo\n| Líneas | Ramas |\n|---|---|\n| %.1f %% | %.1f %% |\n", 100*lc/(lm+lc), 100*bc/(bm+bc)}' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Guardar reportes del backend
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-reportes
+          path: |
+            backend/target/site/jacoco/
+            backend/target/surefire-reports/
+            backend/target/failsafe-reports/
+            backend/target/classes/
+          retention-days: 7
 
   frontend:
-    name: Frontend - ESLint y Build
+    name: Frontend (lint + ng test + build)
     runs-on: ubuntu-latest
     steps:
-      - name: Obtener código
-        uses: actions/checkout@v4
-
-      - name: Configurar Node.js
+      - uses: actions/checkout@v4
+      - name: Node 24 con caché de npm
         uses: actions/setup-node@v4
         with:
-          node-version: '24.15'
+          node-version: '24'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-
       - name: Instalar dependencias
         working-directory: frontend
         run: npm ci
-
-      - name: Ejecutar ESLint
+      - name: ESLint
         working-directory: frontend
         run: npx ng lint
-
-      - name: Pruebas Angular
+      - name: Pruebas Angular con cobertura
         working-directory: frontend
         run: npx ng test --watch=false --code-coverage
-
-      - name: Compilar Angular
+      - name: Compilar Angular (producción)
         working-directory: frontend
         run: npx ng build
+      - name: Guardar cobertura del frontend
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-cobertura
+          path: frontend/coverage/
+          retention-days: 7
+
+  sonarcloud:
+    name: SonarCloud (quality gate)
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: backend-reportes
+          path: backend/target
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-cobertura
+          path: frontend/coverage
+      - name: Aviso si falta SONAR_TOKEN
+        if: env.SONAR_TOKEN == ''
+        run: echo "::warning::Falta el secreto SONAR_TOKEN; no se ejecuta SonarCloud."
+      - name: Análisis SonarCloud y quality gate
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v8
+        with:
+          args: -Dsonar.qualitygate.wait=true
+
+  seguridad:
+    name: Seguridad (Trivy: secretos y dependencias)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Empaquetar backend
+        working-directory: backend
+        run: mvn -B -q -DskipTests package
+      - name: Secretos expuestos en el repositorio
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: secret
+          skip-dirs: backend/target,frontend/node_modules,node_modules
+          exit-code: '1'
+      - name: Vulnerabilidades del backend (HIGH/CRITICAL con parche)
+        uses: aquasecurity/trivy-action@0.36.0
+        with:
+          scan-type: rootfs
+          scan-ref: backend/target/bibliotech_v2-0.0.1-SNAPSHOT.jar
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
