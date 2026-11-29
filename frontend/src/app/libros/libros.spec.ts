@@ -8,7 +8,7 @@ describe('Libros (Pantalla 1 · /libros)', () => {
   let component: Libros;
   let http: HttpTestingController;
   let el: HTMLElement;
-  const URL = 'http://localhost:8080/api/libros';
+  const URL = '/api/libros';
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

@@ -1,3 +1,5 @@
+# Levanta BiblioTech completo: docker compose up -d --build
+# Las variables se leen de .env (copiar .env.example). .env nunca se sube al repositorio.
 services:
   db:
     image: postgres:17
@@ -5,7 +7,6 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -16,25 +17,28 @@ services:
       retries: 10
 
   backend:
-    build:
-      context: ./backend
-    image: bibliotech-backend:v1
+    build: ./backend
+    image: bibliotech-backend:local
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "8080:8080"
+      - "${BACKEND_PORT:-8080}:8080"
     depends_on:
       db:
         condition: service_healthy
 
   frontend:
-    build:
-      context: ./frontend
-    image: bibliotech-frontend:v1
+    build: ./frontend
+    image: bibliotech-frontend:local
+    environment:
+      BACKEND_URL: http://backend:8080
     ports:
-      - "4200:80"
+      - "${FRONTEND_PORT:-4200}:80"
     depends_on:
       - backend
 

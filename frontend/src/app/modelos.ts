@@ -1,4 +1,5 @@
-export const API_URL = 'http://localhost:8080/api';
+// Mismo origen: en Docker/Render nginx reenvía /api al backend; con ng serve lo hace proxy.conf.json.
+export const API_URL = '/api';
 
 export interface Libro {
   id?: number;
