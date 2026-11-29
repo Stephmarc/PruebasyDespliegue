@@ -110,7 +110,7 @@ jobs:
           args: -Dsonar.qualitygate.wait=true
 
   seguridad:
-    name: Seguridad (Trivy: secretos y dependencias)
+    name: "Seguridad (Trivy: secretos y dependencias)"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
