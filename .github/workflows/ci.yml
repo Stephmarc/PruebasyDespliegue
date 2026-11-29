@@ -124,7 +124,7 @@ jobs:
         working-directory: backend
         run: mvn -B -q -DskipTests package
       - name: Secretos expuestos en el repositorio
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -132,7 +132,7 @@ jobs:
           skip-dirs: backend/target,frontend/node_modules,node_modules
           exit-code: '1'
       - name: Vulnerabilidades del backend (HIGH/CRITICAL con parche)
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: rootfs
           scan-ref: backend/target/bibliotech_v2-0.0.1-SNAPSHOT.jar
