@@ -32,3 +32,19 @@ Para detener los contenedores ejecuta `docker compose down`. Los datos de Postgr
 - CI: Maven/JUnit para el backend y ESLint/build para el frontend.
 
 Los secretos no deben escribirse en archivos rastreados por Git.
+
+## Estrategia de pruebas (Producto U1)
+
+Requisitos: Java 21, Maven 3.9+, Node.js 24.15 o superior (Angular 22 no arranca con versiones menores).
+
+| Comando | Qué comprueba |
+|---|---|
+| `cd backend && mvn test` | 37 pruebas: unitarias (JUnit 5, AAA), camino básico y Mockito |
+| `cd backend && mvn verify` | + 20 pruebas `@WebMvcTest`/`@SpringBootTest` (H2) y reporte JaCoCo ≥ 80 % en `target/site/jacoco` |
+| `cd frontend && npm install && npx ng test --watch=false --coverage` | 15 pruebas Angular (en Angular 22 el flag es `--coverage`) |
+| `cd backend && mvn spring-boot:run -Dspring-boot.run.profiles=h2` | API en :8080 con datos demo, sin PostgreSQL |
+| `cd frontend && npx ng serve` | Pantallas `/libros` y `/prestamos` en :4200 |
+| `npm install && npx cypress run` | 3 flujos E2E (5 pruebas) con la app levantada, desde la raíz |
+| `npx newman run postman/coleccion.json` | 17 requests / 34 asserts de la API |
+
+Informe: `docs/Informe_Estrategia_Pruebas_BiblioTech.docx` · capturas y grafos en `docs/capturas/` · casos de RN-01 en `docs/casos-prueba-RN01.xlsx`.

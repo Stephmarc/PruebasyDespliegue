@@ -1,1 +1,16 @@
-/* You can add global styles to this file, and also import other style files */
+body { margin: 0; background: #f4f6f9; font-family: Arial, sans-serif; color: #222; }
+.tarjeta { background: white; border-radius: 8px; box-shadow: 0 3px 12px rgba(0,0,0,.12); padding: 24px; margin-bottom: 24px; }
+.tarjeta h2 { margin: 0 0 16px; color: #173b67; font-size: 20px; }
+.campo { margin-bottom: 14px; }
+.campo label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 14px; }
+.campo input, .campo select { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
+.error-campo { color: #b42318; font-size: 12px; }
+button { padding: 9px 16px; border: 0; border-radius: 5px; color: white; background: #173b67; cursor: pointer; font-size: 14px; }
+.mensaje { margin: 16px 0 0; padding: 12px; border-radius: 5px; }
+.correcto { background: #d4edda; color: #155724; }
+.error { background: #f8d7da; color: #721c24; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; }
+th { background: #eef2f7; }
+.estado { padding: 2px 8px; border-radius: 10px; background: #f8d7da; font-size: 12px; }
+.estado.disponible { background: #d4edda; }

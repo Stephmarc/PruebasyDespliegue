@@ -1,0 +1,72 @@
+@if (mensaje()) {
+  <p class="mensaje aviso" [class.error]="esError()" [class.correcto]="!esError()" data-cy="mensaje-prestamo">{{ mensaje() }}</p>
+}
+
+<div class="columnas">
+  <section class="tarjeta">
+    <h2>Registrar estudiante</h2>
+    <form [formGroup]="formEstudiante" (ngSubmit)="registrarEstudiante()" novalidate>
+      <div class="campo">
+        <label for="dni">DNI</label>
+        <input id="dni" formControlName="dni" data-cy="dni" />
+      </div>
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" formControlName="nombre" data-cy="nombre" />
+      </div>
+      <button type="submit" data-cy="btn-registrar-estudiante">Registrar estudiante</button>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Registrar préstamo</h2>
+    <form [formGroup]="formPrestamo" (ngSubmit)="registrarPrestamo()" novalidate>
+      <div class="campo">
+        <label for="estudiante">Estudiante</label>
+        <select id="estudiante" formControlName="estudianteId" data-cy="select-estudiante">
+          <option [value]="0" disabled>Seleccione…</option>
+          @for (e of estudiantes(); track e.id) {
+            <option [value]="e.id">{{ e.id }} · {{ e.nombre }} ({{ e.estado }})</option>
+          }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="libro">Libro</label>
+        <select id="libro" formControlName="libroId" data-cy="select-libro">
+          <option [value]="0" disabled>Seleccione…</option>
+          @for (l of libros(); track l.id) {
+            <option [value]="l.id">{{ l.id }} · {{ l.titulo }} ({{ l.ejemplaresDisponibles }} disp.)</option>
+          }
+        </select>
+      </div>
+      <button type="submit" data-cy="btn-registrar-prestamo">Registrar préstamo</button>
+    </form>
+  </section>
+</div>
+
+<section class="tarjeta">
+  <h2>Préstamos</h2>
+  <table data-cy="tabla-prestamos">
+    <thead>
+      <tr><th>ID</th><th>Estudiante</th><th>Libro</th><th>Fecha</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (p of prestamos(); track p.id) {
+        <tr data-cy="fila-prestamo">
+          <td>{{ p.id }}</td>
+          <td>{{ p.estudiante.nombre }}</td>
+          <td>{{ p.libro.titulo }}</td>
+          <td>{{ p.fechaPrestamo }}</td>
+          <td>{{ p.estado }}</td>
+          <td>
+            @if (p.estado === 'ACTIVO') {
+              <button type="button" (click)="devolver(p)" data-cy="btn-devolver">Devolver</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6">No hay préstamos registrados</td></tr>
+      }
+    </tbody>
+  </table>
+</section>

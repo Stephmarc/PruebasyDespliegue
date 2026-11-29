@@ -1,0 +1,12 @@
+{
+  "name": "bibliotech-e2e",
+  "private": true,
+  "scripts": {
+    "e2e": "cypress run",
+    "api": "newman run postman/coleccion.json -e postman/entorno.json"
+  },
+  "devDependencies": {
+    "cypress": "^15.0.0",
+    "newman": "^6.2.1"
+  }
+}
